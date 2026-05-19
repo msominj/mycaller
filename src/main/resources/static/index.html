@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MyCaller Console</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-mark">MC</div>
+                <div>
+                    <strong>MyCaller</strong>
+                    <span>Caller intelligence</span>
+                </div>
+            </div>
+            <nav class="nav">
+                <a href="#lookup">Lookup</a>
+                <a href="#security">Security</a>
+                <a href="#contacts">Contacts</a>
+                <a href="#admin">Admin</a>
+            </nav>
+            <div class="connection">
+                <span class="dot" id="apiDot"></span>
+                <span id="apiStatus">Checking API</span>
+            </div>
+        </aside>
+
+        <main class="workspace">
+            <header class="topbar">
+                <div>
+                    <h1>Caller Operations Console</h1>
+                    <p>Search callers, report spam, manage blocks, and test consented contact contribution.</p>
+                </div>
+                <div class="account-card">
+                    <span>Signed in as</span>
+                    <strong id="sessionLabel">Guest demo</strong>
+                    <input id="userId" value="demo-user" autocomplete="off" readonly>
+                    <div class="button-row compact-row">
+                        <button id="openLoginButton" type="button">Login</button>
+                        <button id="logoutButton" type="button" class="secondary">Logout</button>
+                    </div>
+                </div>
+            </header>
+
+            <section class="login-panel" id="loginPanel">
+                <div>
+                    <h2>Phone Login</h2>
+                    <p>Authenticate with OTP to link this browser session to a user account.</p>
+                </div>
+                <form class="login-form" id="loginForm">
+                    <label>
+                        <span>Phone number</span>
+                        <input id="loginPhone" value="+27820000001" placeholder="+27820000001">
+                    </label>
+                    <button id="requestOtpButton" type="button" class="secondary">Send OTP</button>
+                    <label>
+                        <span>OTP</span>
+                        <input id="loginOtp" inputmode="numeric" placeholder="000000">
+                    </label>
+                    <button type="submit">Verify</button>
+                </form>
+                <p class="status-line" id="loginStatus">Use Send OTP first. The development OTP will appear here.</p>
+            </section>
+
+            <section class="metric-grid" aria-label="System summary">
+                <div class="metric">
+                    <span>Session</span>
+                    <strong id="sessionMetric">Guest</strong>
+                </div>
+                <div class="metric">
+                    <span>Caller risk</span>
+                    <strong id="riskMetric">None</strong>
+                </div>
+                <div class="metric">
+                    <span>Blocked</span>
+                    <strong id="blockedMetric">0</strong>
+                </div>
+                <div class="metric">
+                    <span>Contact consent</span>
+                    <strong id="consentMetric">Unknown</strong>
+                </div>
+                <div class="metric">
+                    <span>Contributions</span>
+                    <strong id="contributionMetric">0</strong>
+                </div>
+            </section>
+
+            <section class="layout">
+                <div class="panel primary-panel" id="lookup">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Incoming Caller Lookup</h2>
+                            <p>Use this to simulate Android call screening lookup responses.</p>
+                        </div>
+                    </div>
+
+                    <form class="inline-form" id="lookupForm">
+                        <label>
+                            <span>Phone number</span>
+                            <input id="lookupNumber" value="+27110000001" placeholder="+27110000001">
+                        </label>
+                        <button type="submit">Search</button>
+                    </form>
+
+                    <div class="quick-row" aria-label="Sample lookups">
+                        <button type="button" class="secondary quick-lookup" data-number="+27110000001">Verified business</button>
+                        <button type="button" class="secondary quick-lookup" data-number="+27118889999">Unknown caller</button>
+                        <button type="button" class="secondary quick-lookup" data-number="+27112223333">Reported number</button>
+                    </div>
+
+                    <div class="caller-result" id="callerResult">
+                        <div>
+                            <span class="label">Caller</span>
+                            <strong id="callerName">No lookup yet</strong>
+                        </div>
+                        <div>
+                            <span class="label">Business</span>
+                            <strong id="businessName">-</strong>
+                        </div>
+                        <div>
+                            <span class="label">Spam score</span>
+                            <strong id="spamScore">-</strong>
+                        </div>
+                        <div>
+                            <span class="label">Recommendation</span>
+                            <strong id="recommendation">-</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel" id="security">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Spam Actions</h2>
+                            <p>Report suspicious numbers and block them for the active user.</p>
+                        </div>
+                    </div>
+
+                    <form class="stack-form" id="reportForm">
+                        <label>
+                            <span>Number</span>
+                            <input id="reportNumber" value="+27112223333">
+                        </label>
+                        <label>
+                            <span>Category</span>
+                            <select id="reportCategory">
+                                <option value="SPAM">Spam</option>
+                                <option value="SCAM">Scam</option>
+                                <option value="TELEMARKETING">Telemarketing</option>
+                                <option value="FRAUD">Fraud</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span>Notes</span>
+                            <textarea id="reportNotes" rows="3" placeholder="Optional report notes"></textarea>
+                        </label>
+                        <div class="button-row">
+                            <button type="submit">Report</button>
+                            <button type="button" class="secondary" id="blockButton">Block</button>
+                        </div>
+                    </form>
+                    <p class="status-line" id="securityStatus">No action submitted.</p>
+                </div>
+            </section>
+
+            <section class="layout">
+                <div class="panel" id="contacts">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Contact Contribution</h2>
+                            <p>Grant consent and upload sample hashed labels, matching the mobile flow.</p>
+                        </div>
+                    </div>
+
+                    <div class="button-row">
+                        <button id="grantConsentButton" type="button">Grant consent</button>
+                        <button id="revokeConsentButton" type="button" class="secondary">Revoke</button>
+                        <button id="refreshContactsButton" type="button" class="secondary">Refresh</button>
+                    </div>
+
+                    <form class="stack-form compact" id="contactForm">
+                        <label>
+                            <span>Contact phone</span>
+                            <input id="contactPhone" value="+27820000001">
+                        </label>
+                        <label>
+                            <span>Contact label</span>
+                            <input id="contactLabel" value="Jane Doe">
+                        </label>
+                        <button type="submit">Upload hashed contact</button>
+                    </form>
+                    <p class="status-line" id="contactStatus">Consent status not loaded.</p>
+                </div>
+
+                <div class="panel" id="admin">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Admin Spam Monitor</h2>
+                            <p>Top reported numbers from the backend reputation service.</p>
+                        </div>
+                        <button id="refreshAdminButton" type="button" class="secondary">Refresh</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Number</th>
+                                    <th>Reports</th>
+                                    <th>Score</th>
+                                    <th>Risk</th>
+                                </tr>
+                            </thead>
+                            <tbody id="spamTable">
+                                <tr><td colspan="4">No data loaded.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>API Activity</h2>
+                        <p>Recent requests made by this web console.</p>
+                    </div>
+                    <button id="clearLogButton" type="button" class="secondary">Clear</button>
+                </div>
+                <pre class="log" id="activityLog">Ready.</pre>
+            </section>
+        </main>
+    </div>
+    <script src="/app.js"></script>
+</body>
+</html>
