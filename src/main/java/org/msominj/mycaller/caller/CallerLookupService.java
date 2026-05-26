@@ -44,6 +44,26 @@ public class CallerLookupService {
                 recommendation(reputation.spamScore(), blocked));
     }
 
+    public CallerScreenResponse screen(String userId, CallerScreenRequest request) {
+        CallerLookupResponse caller = lookup(userId, request.phoneNumber());
+        int threshold = request.autoBlockThreshold() == null ? 85 : request.autoBlockThreshold();
+        boolean shouldAutoBlock = request.autoBlock()
+                && !caller.blocked()
+                && !caller.verifiedBusiness()
+                && caller.spamScore() >= threshold;
+
+        if (shouldAutoBlock) {
+            blocklistService.block(userId, new CallerScreenBlockRequest(caller.phoneNumber()));
+            caller = lookup(userId, caller.phoneNumber());
+        }
+
+        return new CallerScreenResponse(
+                caller,
+                caller.blocked() ? "REJECT_CALL" : recommendation(caller.spamScore(), false),
+                shouldAutoBlock,
+                policyReason(caller, threshold, shouldAutoBlock));
+    }
+
     private String recommendation(int spamScore, boolean blocked) {
         if (blocked) {
             return "REJECT_CALL";
@@ -55,5 +75,31 @@ public class CallerLookupService {
             return "WARN";
         }
         return "ALLOW";
+    }
+
+    private String policyReason(CallerLookupResponse caller, int threshold, boolean autoBlocked) {
+        if (autoBlocked) {
+            return "Spam score met enterprise auto-block threshold " + threshold;
+        }
+        if (caller.blocked()) {
+            return "Number is already on the user's blocklist";
+        }
+        if (caller.verifiedBusiness()) {
+            return "Verified business caller bypasses automatic blocking";
+        }
+        if (caller.spamScore() >= 75) {
+            return "High-risk caller should be warned and reviewed";
+        }
+        if (caller.spamScore() >= 40) {
+            return "Medium-risk caller should trigger a warning";
+        }
+        return "Caller is below spam-risk policy thresholds";
+    }
+
+    private record CallerScreenBlockRequest(String phoneNumber) implements org.msominj.mycaller.blocking.BlockNumberRequest {
+        @Override
+        public String reason() {
+            return "Enterprise auto-block policy";
+        }
     }
 }

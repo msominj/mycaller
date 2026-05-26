@@ -37,4 +37,12 @@ public class BlockedNumberEntity {
         this.phoneNumber = phoneNumber;
         this.blockedAt = blockedAt;
     }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    public Instant getBlockedAt() {
+        return blockedAt;
+    }
 }

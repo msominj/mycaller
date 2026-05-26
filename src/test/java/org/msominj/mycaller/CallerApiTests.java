@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockCookie;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -100,6 +101,34 @@ class CallerApiTests {
     }
 
     @Test
+    void reportsReduceSpamScoreWhenUserMarksLegit() throws Exception {
+        String number = "+27113334444";
+        for (int i = 0; i < 2; i++) {
+            mockMvc.perform(post("/api/reports")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"phoneNumber":"%s","category":"SPAM","notes":"Unwanted call"}
+                                    """.formatted(number)))
+                    .andExpect(status().isOk());
+        }
+
+        mockMvc.perform(post("/api/reports")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"phoneNumber":"%s","category":"LEGIT","notes":"Verified business"}
+                                """.formatted(number)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.spamScore").value(30));
+
+        mockMvc.perform(get("/api/callers/lookup")
+                        .param("phoneNumber", number))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.spamScore").value(30))
+                .andExpect(jsonPath("$.riskLevel").value("LOW"))
+                .andExpect(jsonPath("$.recommendation").value("ALLOW"));
+    }
+
+    @Test
     void blockedNumberIsReturnedAsRejectedForThatUser() throws Exception {
         String userId = "user-123";
         String number = "+27114445555";
@@ -168,5 +197,139 @@ class CallerApiTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.consentGranted").value(true))
                 .andExpect(jsonPath("$.totalContributed").value(2));
+    }
+
+    @Test
+    void authenticatedUserCanPersistAndRetrieveCallLogs() throws Exception {
+        MvcResult otpResult = mockMvc.perform(post("/api/auth/otp")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"phoneNumber":"+27820000001"}
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        JsonNode otpResponse = objectMapper.readTree(otpResult.getResponse().getContentAsString());
+        String otp = otpResponse.get("devOtp").asText();
+
+        MvcResult verifyResult = mockMvc.perform(post("/api/auth/verify")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"phoneNumber":"+27820000001","otp":"%s","deviceId":"web-demo"}
+                                """.formatted(otp)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token", not(blankOrNullString())))
+                .andReturn();
+
+        JsonNode verifyResponse = objectMapper.readTree(verifyResult.getResponse().getContentAsString());
+        String token = verifyResponse.get("token").asText();
+
+        mockMvc.perform(post("/api/calls")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "phoneNumber": "+27115556666",
+                                  "callerName": "Enterprise Support",
+                                  "direction": "OUTGOING",
+                                  "source": "Web Dialer",
+                                  "timestamp": "2026-05-25T19:00:00Z"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.phoneNumber").value("+27115556666"))
+                .andExpect(jsonPath("$.callerName").value("Enterprise Support"));
+
+        mockMvc.perform(get("/api/calls")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].phoneNumber").value("+27115556666"))
+                .andExpect(jsonPath("$[0].callerName").value("Enterprise Support"));
+    }
+
+    @Test
+    void enterpriseScreenCanAutoBlockHighRiskCaller() throws Exception {
+        String userId = "policy-user";
+        String number = "+27116667777";
+        for (int report = 0; report < 3; report++) {
+            mockMvc.perform(post("/api/reports")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"phoneNumber":"%s","category":"ROBOCALL","notes":"Automated spam campaign"}
+                                    """.formatted(number)))
+                    .andExpect(status().isOk());
+        }
+
+        mockMvc.perform(post("/api/callers/screen")
+                        .header("X-User-Id", userId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"phoneNumber":"%s","autoBlock":true,"autoBlockThreshold":75}
+                                """.formatted(number)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.action").value("REJECT_CALL"))
+                .andExpect(jsonPath("$.autoBlocked").value(true))
+                .andExpect(jsonPath("$.caller.blocked").value(true))
+                .andExpect(jsonPath("$.caller.recommendation").value("REJECT_CALL"));
+    }
+
+    @Test
+    void userCanBulkImportBlockedNumbers() throws Exception {
+        mockMvc.perform(post("/api/blocks/bulk")
+                        .header("X-User-Id", "bulk-user")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"phoneNumbers":["+27 11 777 0001","+27 11 777 0002"],"reason":"Tenant-wide spam campaign"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.requested").value(2))
+                .andExpect(jsonPath("$.blocked").value(2))
+                .andExpect(jsonPath("$.numbers[0].phoneNumber").value("+27117770001"))
+                .andExpect(jsonPath("$.numbers[1].phoneNumber").value("+27117770002"));
+    }
+
+    @Test
+    void adminOverviewReturnsSpamMonitoringMetrics() throws Exception {
+        mockMvc.perform(post("/api/reports")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"phoneNumber":"+27118880001","category":"SPAM","notes":"Campaign sample"}
+                                """))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/admin/spam/overview"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalReports", greaterThanOrEqualTo(1)))
+                .andExpect(jsonPath("$.distinctNumbers", greaterThanOrEqualTo(1)))
+                .andExpect(jsonPath("$.lowRiskNumbers", greaterThanOrEqualTo(1)));
+    }
+
+    @Test
+    void socialLoginCreatesSessionCookieAndProfile() throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/auth/social")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "provider":"GOOGLE",
+                                  "email":"social.user@example.com",
+                                  "name":"Social User",
+                                  "avatar":"https://example.com/avatar.png",
+                                  "providerUserId":"google-social-user"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("social.user@example.com"))
+                .andExpect(jsonPath("$.name").value("Social User"))
+                .andExpect(jsonPath("$.authProvider").value("GOOGLE"))
+                .andExpect(jsonPath("$.token", not(blankOrNullString())))
+                .andReturn();
+
+        String sessionToken = result.getResponse().getCookie("mycaller_token").getValue();
+
+        mockMvc.perform(get("/api/auth/me")
+                        .cookie(new MockCookie("mycaller_token", sessionToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("social.user@example.com"))
+                .andExpect(jsonPath("$.authProvider").value("GOOGLE"));
     }
 }

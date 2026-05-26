@@ -1,0 +1,223 @@
+=== CHECK PORTS ===
+LISTEN 0      100                     *:8080             *:*    users:(("java",pid=805795,fd=77))          
+=== BACKEND HEALTH ===
+
+HTTP_CODE:200
+=== FRONTEND HEALTH ===
+=== LIVE ENDPOINT TESTS ===
+OTP request
+{"phoneNumber":"+27110000001","deliveryStatus":"SENT","devOtp":"471709"}\nOTP verify\n
+DONE
+=== ENDPOINT FLOW ===
+--- backend lookup ---
+{"phoneNumber":"+27110000001","callerName":"Acme Support","businessName":"Acme Telecom","businessCategory":"Telecommunications","verifiedBusiness":true,"spamScore":25,"riskLevel":"LOW","blocked":false,"recommendation":"ALLOW"}
+HTTP_CODE:200
+--- auth otp ---
+{"phoneNumber":"+27110000001","deliveryStatus":"SENT","devOtp":"028263"}\n--- auth verify ---
+otp=304668
+{"userId":"2f6b843a-df68-4596-bd9d-2080aec95248","phoneNumber":"+27110000001","deviceId":"web-demo","token":"MmY2Yjg0M2EtZGY2OC00NTk2LWJkOWQtMjA4MGFlYzk1MjQ4OisyNzExMDAwMDAwMToyMDI2LTA1LTI1VDE2OjA2OjM2Ljk0NTg0MTQ1NFo","status":"ACTIVE"}\n--- auth me ---
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'token'
+token=
+{"error":"Invalid token payload"}\n--- report spam ---
+{"phoneNumber":"+27110000002","category":"SPAM","totalReports":1,"spamScore":25}\n--- admin spam top ---
+[{"phoneNumber":"+27112223333","reports":3,"spamScore":75,"riskLevel":"HIGH"},{"phoneNumber":"+27110000001","reports":1,"spamScore":25,"riskLevel":"LOW"},{"phoneNumber":"+27110000002","reports":1,"spamScore":25,"riskLevel":"LOW"},{"phoneNumber":"+27110030001","reports":1,"spamScore":25,"riskLevel":"LOW"},{"phoneNumber":"+27110032001","reports":1,"spamScore":25,"riskLevel":"LOW"},{"phoneNumber":"+27110042001","reports":1,"spamScore":25,"riskLevel":"LOW"},{"phoneNumber":"+27112223345","reports":1,"spamScore":25,"riskLevel":"LOW"},{"phoneNumber":"+27760708999","reports":1,"spamScore":25,"riskLevel":"LOW"}]\n--- backend lookup after report ---
+{"phoneNumber":"+27110000002","callerName":"City Pharmacy","businessName":"City Pharmacy","businessCategory":"Healthcare","verifiedBusiness":true,"spamScore":25,"riskLevel":"LOW","blocked":false,"recommendation":"ALLOW"}endpoint tests complete
+=== MAVEN TESTS ===
+18:06:57.628 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [org.msominj.mycaller.CallerApiTests]: CallerApiTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:06:57.829 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration org.msominj.mycaller.MycallerApplication for test class org.msominj.mycaller.CallerApiTests
+18:06:58.018 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [org.msominj.mycaller.CallerApiTests]: CallerApiTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:06:58.024 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration org.msominj.mycaller.MycallerApplication for test class org.msominj.mycaller.CallerApiTests
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.6)
+
+2026-05-25T18:06:58.654+02:00  INFO 825912 --- [           main] org.msominj.mycaller.CallerApiTests      : Starting CallerApiTests using Java 21.0.10 with PID 825912 (started by msominj in /home/msominj/test/SpringTraining/mycaller)
+2026-05-25T18:06:58.658+02:00  INFO 825912 --- [           main] org.msominj.mycaller.CallerApiTests      : No active profile set, falling back to 1 default profile: "default"
+2026-05-25T18:07:00.096+02:00  INFO 825912 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-05-25T18:07:00.245+02:00  INFO 825912 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 115 ms. Found 7 JPA repository interfaces.
+2026-05-25T18:07:01.078+02:00  INFO 825912 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-05-25T18:07:01.213+02:00  INFO 825912 --- [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.2.12.Final
+2026-05-25T18:07:01.926+02:00  INFO 825912 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-05-25T18:07:01.968+02:00  INFO 825912 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-05-25T18:07:02.247+02:00  INFO 825912 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:mycaller-test user=SA
+2026-05-25T18:07:02.250+02:00  INFO 825912 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-05-25T18:07:02.331+02:00  INFO 825912 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:mycaller-test]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: mycaller-test/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-05-25T18:07:03.947+02:00  INFO 825912 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-05-25T18:07:04.025+02:00  INFO 825912 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-05-25T18:07:04.187+02:00  INFO 825912 --- [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-05-25T18:07:06.330+02:00  INFO 825912 --- [           main] o.s.b.w.a.WelcomePageHandlerMapping      : Adding welcome page: class path resource [static/index.html]
+2026-05-25T18:07:07.365+02:00  INFO 825912 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-05-25T18:07:07.366+02:00  INFO 825912 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-05-25T18:07:07.371+02:00  INFO 825912 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 4 ms
+2026-05-25T18:07:07.413+02:00  INFO 825912 --- [           main] org.msominj.mycaller.CallerApiTests      : Started CallerApiTests in 9.225 seconds (process running for 11.779)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (/home/msominj/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-05-25T18:07:09.770+02:00  INFO 825912 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.msominj.mycaller.MycallerApplicationTests]: MycallerApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-05-25T18:07:09.773+02:00  INFO 825912 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.msominj.mycaller.MycallerApplication for test class org.msominj.mycaller.MycallerApplicationTests
+2026-05-25T18:07:09.776+02:00  INFO 825912 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.msominj.mycaller.MycallerApplicationTests]: MycallerApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-05-25T18:07:09.778+02:00  INFO 825912 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.msominj.mycaller.MycallerApplication for test class org.msominj.mycaller.MycallerApplicationTests
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.6)
+
+2026-05-25T18:07:09.840+02:00  INFO 825912 --- [           main] o.m.mycaller.MycallerApplicationTests    : Starting MycallerApplicationTests using Java 21.0.10 with PID 825912 (started by msominj in /home/msominj/test/SpringTraining/mycaller)
+2026-05-25T18:07:09.840+02:00  INFO 825912 --- [           main] o.m.mycaller.MycallerApplicationTests    : No active profile set, falling back to 1 default profile: "default"
+2026-05-25T18:07:10.122+02:00  INFO 825912 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-05-25T18:07:10.142+02:00  INFO 825912 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 14 ms. Found 7 JPA repository interfaces.
+2026-05-25T18:07:10.239+02:00  INFO 825912 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-05-25T18:07:10.263+02:00  INFO 825912 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-05-25T18:07:10.264+02:00  INFO 825912 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-05-25T18:07:10.266+02:00  INFO 825912 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection conn10: url=jdbc:h2:mem:mycaller-test user=SA
+2026-05-25T18:07:10.267+02:00  INFO 825912 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-05-25T18:07:10.268+02:00  INFO 825912 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:mycaller-test]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: mycaller-test/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-05-25T18:07:10.382+02:00  INFO 825912 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-05-25T18:07:10.401+02:00  INFO 825912 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-05-25T18:07:10.516+02:00  INFO 825912 --- [           main] o.s.b.w.a.WelcomePageHandlerMapping      : Adding welcome page: class path resource [static/index.html]
+2026-05-25T18:07:10.627+02:00  INFO 825912 --- [           main] o.m.mycaller.MycallerApplicationTests    : Started MycallerApplicationTests in 0.837 seconds (process running for 14.993)
+=== FRONTEND HEAD ===
+=== PORT STATUS ===
+LISTEN 0      100                     *:8080             *:*    users:(("java",pid=805795,fd=77))          
+=== MAVEN TESTS STATUS ===
+18:07:51.185 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [org.msominj.mycaller.CallerApiTests]: CallerApiTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:07:51.453 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration org.msominj.mycaller.MycallerApplication for test class org.msominj.mycaller.CallerApiTests
+18:07:51.605 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [org.msominj.mycaller.CallerApiTests]: CallerApiTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:07:51.616 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration org.msominj.mycaller.MycallerApplication for test class org.msominj.mycaller.CallerApiTests
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.6)
+
+2026-05-25T18:07:52.194+02:00  INFO 826642 --- [           main] org.msominj.mycaller.CallerApiTests      : Starting CallerApiTests using Java 21.0.10 with PID 826642 (started by msominj in /home/msominj/test/SpringTraining/mycaller)
+2026-05-25T18:07:52.196+02:00  INFO 826642 --- [           main] org.msominj.mycaller.CallerApiTests      : No active profile set, falling back to 1 default profile: "default"
+2026-05-25T18:07:53.374+02:00  INFO 826642 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-05-25T18:07:53.456+02:00  INFO 826642 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 67 ms. Found 7 JPA repository interfaces.
+2026-05-25T18:07:54.072+02:00  INFO 826642 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-05-25T18:07:54.202+02:00  INFO 826642 --- [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.2.12.Final
+2026-05-25T18:07:54.875+02:00  INFO 826642 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-05-25T18:07:54.916+02:00  INFO 826642 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-05-25T18:07:55.188+02:00  INFO 826642 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:mycaller-test user=SA
+2026-05-25T18:07:55.191+02:00  INFO 826642 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-05-25T18:07:55.265+02:00  INFO 826642 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:mycaller-test]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: mycaller-test/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-05-25T18:07:56.571+02:00  INFO 826642 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-05-25T18:07:56.624+02:00  INFO 826642 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-05-25T18:07:56.720+02:00  INFO 826642 --- [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-05-25T18:07:58.671+02:00  INFO 826642 --- [           main] o.s.b.w.a.WelcomePageHandlerMapping      : Adding welcome page: class path resource [static/index.html]
+2026-05-25T18:07:59.671+02:00  INFO 826642 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-05-25T18:07:59.671+02:00  INFO 826642 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-05-25T18:07:59.677+02:00  INFO 826642 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 4 ms
+2026-05-25T18:07:59.729+02:00  INFO 826642 --- [           main] org.msominj.mycaller.CallerApiTests      : Started CallerApiTests in 7.944 seconds (process running for 10.64)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (/home/msominj/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-05-25T18:08:01.897+02:00  INFO 826642 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.msominj.mycaller.MycallerApplicationTests]: MycallerApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-05-25T18:08:01.901+02:00  INFO 826642 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.msominj.mycaller.MycallerApplication for test class org.msominj.mycaller.MycallerApplicationTests
+2026-05-25T18:08:01.904+02:00  INFO 826642 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.msominj.mycaller.MycallerApplicationTests]: MycallerApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-05-25T18:08:01.907+02:00  INFO 826642 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.msominj.mycaller.MycallerApplication for test class org.msominj.mycaller.MycallerApplicationTests
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.6)
+
+2026-05-25T18:08:01.977+02:00  INFO 826642 --- [           main] o.m.mycaller.MycallerApplicationTests    : Starting MycallerApplicationTests using Java 21.0.10 with PID 826642 (started by msominj in /home/msominj/test/SpringTraining/mycaller)
+2026-05-25T18:08:01.978+02:00  INFO 826642 --- [           main] o.m.mycaller.MycallerApplicationTests    : No active profile set, falling back to 1 default profile: "default"
+2026-05-25T18:08:02.259+02:00  INFO 826642 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-05-25T18:08:02.275+02:00  INFO 826642 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 12 ms. Found 7 JPA repository interfaces.
+2026-05-25T18:08:02.361+02:00  INFO 826642 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-05-25T18:08:02.386+02:00  INFO 826642 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-05-25T18:08:02.388+02:00  INFO 826642 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-05-25T18:08:02.391+02:00  INFO 826642 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection conn10: url=jdbc:h2:mem:mycaller-test user=SA
+2026-05-25T18:08:02.391+02:00  INFO 826642 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-05-25T18:08:02.393+02:00  INFO 826642 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:mycaller-test]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: mycaller-test/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-05-25T18:08:02.527+02:00  INFO 826642 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-05-25T18:08:02.559+02:00  INFO 826642 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-05-25T18:08:02.751+02:00  INFO 826642 --- [           main] o.s.b.w.a.WelcomePageHandlerMapping      : Adding welcome page: class path resource [static/index.html]
+2026-05-25T18:08:02.963+02:00  INFO 826642 --- [           main] o.m.mycaller.MycallerApplicationTests    : Started MycallerApplicationTests in 1.042 seconds (process running for 13.874)
+MAVEN_EXIT:0
+=== FRONTEND STARTED ===
+LISTEN 0      511             127.0.0.1:5173       0.0.0.0:*    users:(("MainThread",pid=827417,fd=22))    
+LISTEN 0      100                     *:8080             *:*    users:(("java",pid=805795,fd=77))          
+=== FRONTEND HEAD RESPONSE ===
+HTTP/1.1 200 OK
+Vary: Origin
+Content-Type: text/html
+Cache-Control: no-cache
+Etag: W/"156-yg31dZ2+omirxIFVxsqg1coULNo"
+Date: Mon, 25 May 2026 16:09:40 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+

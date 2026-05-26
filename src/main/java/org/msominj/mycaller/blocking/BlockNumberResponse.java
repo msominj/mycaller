@@ -1,4 +1,6 @@
 package org.msominj.mycaller.blocking;
 
-public record BlockNumberResponse(String userId, String phoneNumber, boolean blocked) {
+import java.time.Instant;
+
+public record BlockNumberResponse(String userId, String phoneNumber, boolean blocked, Instant blockedAt) {
 }

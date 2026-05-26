@@ -4,5 +4,7 @@ public enum SpamCategory {
     SPAM,
     SCAM,
     TELEMARKETING,
-    FRAUD
+    ROBOCALL,
+    FRAUD,
+    LEGIT
 }

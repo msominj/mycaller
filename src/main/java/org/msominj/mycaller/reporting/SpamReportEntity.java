@@ -23,7 +23,7 @@ public class SpamReportEntity {
     private String phoneNumber;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 40)
+    @Column(nullable = false, length = 40, columnDefinition = "varchar(40)")
     private SpamCategory category;
 
     @Column(length = 500)
